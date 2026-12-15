@@ -1,0 +1,14 @@
+# k8s/08-service-frontend.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: tp-revision
+spec:
+  type: ClusterIP
+  selector:
+    app: frontend
+  ports:
+    - name: http
+      port: 80              # port du Service
+      targetPort: 8080 
