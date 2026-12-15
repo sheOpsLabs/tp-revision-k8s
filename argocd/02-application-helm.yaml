@@ -1,0 +1,38 @@
+# argocd/02-application-helm.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: artik8s-helm
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: formation
+  source:
+    repoURL: https://github.com/sheOpsLabs/tp-revision-k8s.git
+    targetRevision: main
+    path: helm/tp-revision
+    helm:
+      releaseName: artik8s
+      valueFiles:                 # appliqués dans l'ordre : le dernier gagne
+        - values.yaml
+        - values-prod.yaml
+      parameters:                 # surcharges ponctuelles, prioritaires
+        - name: image.tag
+          value: "1.0.0"
+        - name: ingress.host
+          value: artik8s-helm.efi.local
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tp-revision-helm
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: artik8s-tp-revision-backend-read
+      jsonPointers:
+        - /spec/replicas
